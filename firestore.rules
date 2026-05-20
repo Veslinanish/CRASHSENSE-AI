@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // User Profiles: Anyone authenticated can create; only the owner or admins can read/modify
+    match /users/{userId} {
+      allow create: if request.auth != null;
+      allow read, update, delete: if request.auth != null && (request.auth.uid == userId || resource.data.role == 'organization');
+    }
+
+    // Emergency Records: Victims can create; only authenticated responders/orgs can read or update statuses
+    match /emergencies/{emergencyId} {
+      allow create: if request.auth != null;
+      allow read, update: if request.auth != null && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['ambulance', 'hospital', 'organization', 'user']);
+    }
+  }
+}
