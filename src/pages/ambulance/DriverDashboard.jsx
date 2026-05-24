@@ -1,363 +1,305 @@
-import {
-  Bell,
-  ShieldCheck,
-  Siren,
-  Phone,
-  Users,
-  FileText,
-  Home,
-  ClipboardList,
-  Hospital,
-  User,
-  Navigation,
-  Layers,
-  LocateFixed,
-  Ambulance,
-  Activity,
-  ChevronRight,
-  MapPinned,
-} from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
-import { motion } from "framer-motion";
-
-export default function PremiumAmbulanceDashboard() {
+export default function DriverDashboard() {
+  const navigate = useNavigate();
   return (
-    <div className="bg-black min-h-screen flex justify-center items-center overflow-hidden font-[Inter]">
-      
-      {/* MOBILE FRAME */}
-      <div className="relative w-[390px] h-[844px] bg-black overflow-hidden rounded-[40px] border border-white/10 shadow-[0_0_60px_rgba(255,0,0,0.12)]">
+    <div className="min-h-screen bg-[#050816] text-white overflow-hidden">
+      {/* TOP HEADER */}
+      <header className="sticky top-0 z-50 backdrop-blur-xl bg-black/30 border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold tracking-wide">
+              RoadSoS Driver Panel
+            </h1>
+            <p className="text-sm text-gray-400 mt-1">
+              AI Emergency Coordination System
+            </p>
+          </div>
 
-        {/* MAP */}
-        <div
-          className="absolute inset-0 bg-cover bg-center scale-110"
-          style={{
-            backgroundImage:
-              "url('https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=1974&auto=format&fit=crop')",
-          }}
-        />
+          <div className="flex items-center gap-3">
+            <div className="bg-green-500/20 border border-green-500/30 px-4 py-2 rounded-2xl flex items-center gap-2">
+              <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+              <span className="text-sm font-medium text-green-300">ONLINE</span>
+            </div>
 
-        {/* MAP OVERLAY */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/10 to-black" />
-
-        {/* RADIAL LIGHT */}
-        <div className="absolute top-[-200px] left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-red-500/10 blur-3xl rounded-full" />
-
-        {/* TOP BAR */}
-        <div className="absolute top-0 left-0 w-full z-20 px-5 pt-6">
-
-          <div className="flex justify-between items-center">
-
-            {/* ONLINE */}
-            <motion.div
-              initial={{ opacity: 0, y: -15 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-2xl px-4 py-3 flex items-center gap-3 shadow-2xl"
-            >
-              <div className="relative">
-                <div className="w-3 h-3 bg-green-500 rounded-full" />
-                <div className="absolute inset-0 bg-green-500 rounded-full animate-ping opacity-50" />
-              </div>
-
-              <div>
-                <p className="text-xs text-gray-400">Dispatch Status</p>
-                <p className="font-semibold tracking-wide">ONLINE</p>
-              </div>
-            </motion.div>
-
-            {/* NOTIFICATION */}
-            <motion.div
-              initial={{ opacity: 0, y: -15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="relative backdrop-blur-2xl bg-white/5 border border-white/10 p-4 rounded-2xl"
-            >
-              <Bell size={22} />
-
-              <div className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center text-[10px] font-bold">
+            <button className="relative bg-white/5 border border-white/10 p-3 rounded-2xl hover:bg-white/10 transition">
+              🔔
+              <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 flex items-center justify-center text-[10px] font-bold">
                 3
               </div>
-            </motion.div>
+            </button>
           </div>
         </div>
+      </header>
 
-        {/* SIDE FLOAT BUTTONS */}
-        <div className="absolute right-4 top-[240px] z-20 flex flex-col gap-4">
+      {/* MAIN CONTENT */}
+      <main className="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 xl:grid-cols-[1.5fr_1fr] gap-6">
+        {/* LEFT SECTION */}
+        <section className="space-y-6">
+          {/* MAP */}
+          <div className="relative h-[500px] rounded-[30px] overflow-hidden border border-white/10 bg-[#0b1120]">
+            <img
+              src="https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=1974&auto=format&fit=crop"
+              alt="map"
+              className="absolute inset-0 w-full h-full object-cover opacity-70"
+            />
 
-          {[
-            <LocateFixed size={22} />,
-            <Layers size={22} />,
-          ].map((icon, i) => (
-            <motion.button
-              key={i}
-              whileTap={{ scale: 0.9 }}
-              className="w-14 h-14 rounded-2xl backdrop-blur-2xl bg-white/5 border border-white/10 flex items-center justify-center shadow-xl"
+            <div className="absolute inset-0 bg-gradient-to-b from-black/30 to-black/80" />
+
+            {/* INCIDENT PIN */}
+            <div className="absolute top-1/3 left-1/2 -translate-x-1/2 z-20">
+              <div className="relative flex items-center justify-center">
+                <div className="absolute w-24 h-24 rounded-full bg-red-500/30 animate-ping" />
+
+                <div className="relative w-16 h-16 rounded-full bg-red-500 flex items-center justify-center shadow-[0_0_30px_rgba(255,0,0,0.6)] text-2xl">
+                  🚨
+                </div>
+              </div>
+            </div>
+
+            {/* FLOAT BUTTONS */}
+            <div className="absolute right-5 top-5 flex flex-col gap-3 z-20">
+              {["📍", "🗺️", "📡"].map((item, index) => (
+                <button
+                  key={index}
+                  className="w-14 h-14 rounded-2xl backdrop-blur-xl bg-black/40 border border-white/10 hover:bg-white/10 transition text-xl"
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+
+            {/* LIVE ROUTE */}
+            <svg
+              className="absolute inset-0 w-full h-full z-10"
+              viewBox="0 0 1200 600"
+              fill="none"
             >
-              {icon}
-            </motion.button>
-          ))}
-        </div>
+              <path
+                d="M200 500 C400 420 500 300 700 250 C900 200 1000 150 1100 70"
+                stroke="rgba(239,68,68,0.8)"
+                strokeWidth="6"
+                strokeDasharray="15 15"
+                strokeLinecap="round"
+              />
+            </svg>
 
-        {/* MAP PIN */}
-        <motion.div
-          animate={{
-            y: [0, -10, 0],
-          }}
-          transition={{
-            repeat: Infinity,
-            duration: 2,
-          }}
-          className="absolute top-[250px] left-[160px] z-10"
-        >
-          <div className="relative">
-            <div className="w-20 h-20 bg-red-500/20 blur-2xl rounded-full absolute inset-0" />
-
-            <div className="relative bg-red-500 p-4 rounded-full shadow-[0_0_35px_rgba(255,0,0,0.6)]">
-              <MapPinned size={28} />
+            {/* MAP INFO */}
+            <div className="absolute bottom-5 left-5 right-5 z-20 grid grid-cols-2 md:grid-cols-4 gap-3">
+              <MapCard title="Distance" value="2.1 km" color="text-red-400" />
+              <MapCard title="ETA" value="5 mins" color="text-blue-400" />
+              <MapCard
+                title="Traffic"
+                value="Moderate"
+                color="text-yellow-400"
+              />
+              <MapCard title="Severity" value="Critical" color="text-red-500" />
             </div>
           </div>
-        </motion.div>
 
-        {/* ROUTE LINE */}
-        <svg
-          className="absolute inset-0 w-full h-full z-10"
-          viewBox="0 0 390 844"
-          fill="none"
-        >
-          <path
-            d="M190 720 C220 650 150 580 190 500 C240 390 180 330 190 270"
-            stroke="rgba(255,0,0,0.6)"
-            strokeWidth="4"
-            strokeDasharray="10 10"
-            strokeLinecap="round"
-          />
-        </svg>
+          {/* QUICK STATUS */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <StatusCard title="AI Detection" value="ACTIVE" icon="🤖" />
 
-        {/* BOTTOM SECTION */}
-        <div className="absolute bottom-0 left-0 w-full z-20 px-4 pb-4">
-
-          {/* STATUS */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="backdrop-blur-3xl bg-white/5 border border-white/10 rounded-[28px] p-4 shadow-[0_0_40px_rgba(255,255,255,0.04)]"
-          >
-
-            <div className="grid grid-cols-3 gap-3">
-
-              <StatusCard
-                icon={<Ambulance className="text-red-400" />}
-                title="AI Detection"
-                value="Active"
-              />
-
-              <StatusCard
-                icon={<Navigation className="text-blue-400" />}
-                title="Monitoring"
-                value="ON"
-              />
-
-              <StatusCard
-                icon={<ShieldCheck className="text-green-400" />}
-                title="Safety"
-                value="Stable"
-              />
+            <div onClick={() => navigate("/emergency-requests")} className="cursor-pointer">
+              <StatusCard title="Emergency Requests" value="12" icon="ambul" />
             </div>
-          </motion.div>
+
+            <StatusCard title="Hospital Network" value="8" icon="🏥" />
+
+            <StatusCard title="Safety Status" value="Stable" icon="🛡️" />
+          </div>
 
           {/* INCIDENT CARD */}
-          <motion.div
-            initial={{ opacity: 0, y: 45 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15 }}
-            className="mt-4 rounded-[32px] border border-red-500/20 bg-gradient-to-br from-[#111827]/95 to-[#0B1220]/95 backdrop-blur-3xl overflow-hidden shadow-[0_0_60px_rgba(255,0,0,0.12)]"
-          >
-
-            {/* HEADER */}
-            <div className="p-5">
-
-              <div className="flex justify-between items-start">
-
+          <div className="bg-white/5 border border-white/10 rounded-[32px] overflow-hidden backdrop-blur-xl">
+            <div className="p-6 border-b border-white/10">
+              <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                 <div>
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/15 border border-red-500/20 text-red-400 text-xs tracking-wide">
-                    <Activity size={14} />
-                    ACTIVE INCIDENT
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-500/15 border border-red-500/20 text-red-400 text-sm">
+                    🔥 ACTIVE INCIDENT
                   </div>
 
-                  <h1 className="text-[28px] font-bold mt-4 leading-tight">
-                    Severe Collision
-                  </h1>
+                  <h2 className="text-3xl font-bold mt-5">
+                    Severe Collision Detected
+                  </h2>
 
-                  <p className="text-gray-400 mt-1">
-                    Anna Salai, Chennai
-                  </p>
+                  <p className="text-gray-400 mt-2">Anna Salai, Chennai</p>
                 </div>
 
-                <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-2 rounded-2xl text-sm font-medium">
+                <div className="bg-red-500/10 border border-red-500/30 text-red-400 px-5 py-3 rounded-2xl font-semibold text-sm h-fit">
                   CRITICAL
                 </div>
               </div>
+            </div>
 
-              {/* STATS */}
-              <div className="grid grid-cols-4 gap-4 mt-8">
-
-                <Info label="Distance" value="1.8km" color="text-red-400" />
-                <Info label="ETA" value="5 min" />
-                <Info label="Traffic" value="Moderate" color="text-yellow-400" />
-                <Info label="Patients" value="2" />
+            <div className="p-6">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <InfoItem label="Patients" value="2" />
+                <InfoItem label="Ambulance" value="Assigned" />
+                <InfoItem label="Hospital" value="MMC" />
+                <InfoItem label="Police" value="Notified" />
               </div>
 
-              {/* BUTTONS */}
-              <div className="flex gap-3 mt-8">
-
-                <motion.button
-                  whileTap={{ scale: 0.97 }}
-                  className="flex-1 bg-red-500 rounded-2xl py-4 flex items-center justify-center gap-2 font-semibold shadow-[0_0_30px_rgba(255,0,0,0.35)]"
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
+                {/* FIXED: Connected Navigation To AI Pathfinder Engine */}
+                <button 
+                  onClick={() => navigate("/route-optimization")}
+                  className="bg-red-500 hover:bg-red-600 transition rounded-2xl py-4 font-semibold shadow-[0_0_25px_rgba(239,68,68,0.4)] text-center"
                 >
-                  <Navigation size={20} />
-                  Navigate
-                </motion.button>
+                  Start Navigation
+                </button>
 
-                <motion.button
-                  whileTap={{ scale: 0.97 }}
-                  className="flex-1 bg-white/5 border border-white/10 rounded-2xl py-4 font-semibold"
+                {/* FIXED: Hooked Up Active Hospital Handoff Endpoint */}
+                <button
+                  onClick={() => navigate("/hospital-transfer")}
+                  className="bg-blue-500/20 border border-blue-500/30 hover:bg-blue-500/30 transition rounded-2xl py-4 font-semibold text-blue-300"
                 >
                   Notify Hospital
-                </motion.button>
+                </button>
+
+                <button className="bg-yellow-500/20 border border-yellow-500/30 hover:bg-yellow-500/30 transition rounded-2xl py-4 font-semibold text-yellow-300">
+                  Request Police
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* RIGHT SECTION */}
+        <aside className="space-y-6">
+          {/* DRIVER PROFILE */}
+          <div className="bg-white/5 border border-white/10 rounded-[30px] p-6 backdrop-blur-xl">
+            <div className="flex items-center gap-4">
+              <img
+                src="https://i.pravatar.cc/150?img=12"
+                alt="driver"
+                className="w-16 h-16 rounded-2xl object-cover"
+              />
+
+              <div>
+                <h3 className="text-xl font-semibold">Driver Arjun</h3>
+                <p className="text-gray-400 text-sm mt-1">
+                  Ambulance TN-07-RS-2108
+                </p>
               </div>
             </div>
 
-            {/* QUICK ACTIONS */}
-            <div className="border-t border-white/5 p-5">
-
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="text-lg font-semibold">
-                  Quick Actions
-                </h3>
-
-                <ChevronRight size={18} className="text-gray-500" />
-              </div>
-
-              <div className="grid grid-cols-4 gap-3">
-
-                <ActionButton
-                  icon={<Siren size={24} className="text-red-400" />}
-                  text="Siren"
-                />
-
-                <ActionButton
-                  icon={<Phone size={24} />}
-                  text="Call"
-                />
-
-                <ActionButton
-                  icon={<Users size={24} />}
-                  text="Broadcast"
-                />
-
-                <ActionButton
-                  icon={<FileText size={24} />}
-                  text="Report"
-                />
-              </div>
+            <div className="grid grid-cols-2 gap-4 mt-6">
+              <ProfileStat title="Trips" value="128" />
+              <ProfileStat title="Rating" value="4.9" />
             </div>
-          </motion.div>
+          </div>
 
-          {/* NAVBAR */}
-          <motion.div
-            initial={{ opacity: 0, y: 60 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="mt-4 rounded-full backdrop-blur-3xl bg-white/5 border border-white/10 px-6 py-4 flex justify-between items-center"
-          >
+          {/* STATUS UPDATE */}
+          <div className="bg-white/5 border border-white/10 rounded-[30px] p-6 backdrop-blur-xl">
+            <h3 className="text-xl font-semibold mb-5">Status Updates</h3>
 
-            <NavItem icon={<Home size={22} />} label="Home" active />
+            <div className="space-y-3">
+              {[
+                "On The Way",
+                "Reached Victim",
+                "Patient Onboard",
+                "Reached Hospital",
+              ].map((item, index) => (
+                /* FIXED: Clicking any status tracker routes the driver to the dedicated timeline console */
+                <button
+                  key={index}
+                  onClick={() => navigate("/status-update")}
+                  className="w-full py-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-red-500 hover:border-red-500 transition font-medium"
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          </div>
 
-            <NavItem
-              icon={<ClipboardList size={22} />}
-              label="Cases"
-            />
+          {/* QUICK ACTIONS */}
+          <div className="bg-white/5 border border-white/10 rounded-[30px] p-6 backdrop-blur-xl">
+            <div className="flex items-center justify-between mb-5">
+              <h3 className="text-xl font-semibold">Quick Actions</h3>
+              <span className="text-gray-500">→</span>
+            </div>
 
-            <motion.button
-              whileTap={{ scale: 0.92 }}
-              className="bg-red-500 p-5 rounded-full -mt-12 shadow-[0_0_40px_rgba(255,0,0,0.5)]"
-            >
-              <Ambulance size={28} />
-            </motion.button>
+            <div className="grid grid-cols-2 gap-4">
+              <QuickAction icon="📞" label="Call Hospital" />
+              <QuickAction icon="📡" label="Broadcast" />
+              <QuickAction icon="🚓" label="Police" />
+              <QuickAction icon="📄" label="Generate Report" />
+            </div>
+          </div>
 
-            <NavItem
-              icon={<Hospital size={22} />}
-              label="Hospitals"
-            />
+          {/* LIVE FEED */}
+          <div className="bg-white/5 border border-white/10 rounded-[30px] p-6 backdrop-blur-xl">
+            <h3 className="text-xl font-semibold mb-5">Live Emergency Feed</h3>
 
-            <NavItem icon={<User size={22} />} label="Profile" />
-          </motion.div>
-        </div>
+            <div className="space-y-4">
+              <FeedItem title="Emergency Confirmed" time="2 mins ago" />
+              <FeedItem title="Hospital Accepted Request" time="5 mins ago" />
+              <FeedItem title="Police Support Requested" time="8 mins ago" />
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+  );
+}
+
+function StatusCard({ title, value, icon }) {
+  return (
+    <div className="bg-white/5 border border-white/10 rounded-[28px] p-5 backdrop-blur-xl hover:border-red-500/30 transition h-full">
+      <div className="text-3xl mb-4">
+        {icon === "ambul" ? "🚑" : icon}
+      </div>
+      <p className="text-sm text-gray-400">{title}</p>
+      <h3 className="text-2xl font-bold mt-2">{value}</h3>
+    </div>
+  );
+}
+
+function MapCard({ title, value, color }) {
+  return (
+    <div className="bg-black/40 backdrop-blur-xl border border-white/10 rounded-2xl p-4">
+      <p className="text-xs text-gray-400">{title}</p>
+      <h3 className={`text-xl font-bold mt-1 ${color}`}>{value}</h3>
+    </div>
+  );
+}
+
+function InfoItem({ label, value }) {
+  return (
+    <div className="bg-white/5 rounded-2xl p-4 border border-white/5">
+      <p className="text-sm text-gray-400">{label}</p>
+      <h3 className="text-lg font-semibold mt-2">{value}</h3>
+    </div>
+  );
+}
+
+function ProfileStat({ title, value }) {
+  return (
+    <div className="bg-black/30 rounded-2xl p-4 border border-white/10">
+      <p className="text-sm text-gray-400">{title}</p>
+      <h3 className="text-2xl font-bold mt-2">{value}</h3>
+    </div>
+  );
+}
+
+function QuickAction({ icon, label }) {
+  return (
+    <button className="bg-white/5 border border-white/10 rounded-2xl p-5 hover:bg-red-500 hover:border-red-500 transition">
+      <div className="text-3xl mb-3">{icon}</div>
+      <p className="text-sm font-medium">{label}</p>
+    </button>
+  );
+}
+
+function FeedItem({ title, time }) {
+  return (
+    <div className="flex items-start gap-3 pb-4 border-b border-white/10 last:border-none last:pb-0">
+      <div className="w-3 h-3 rounded-full bg-red-500 mt-2 animate-pulse" />
+      <div>
+        <h4 className="font-medium">{title}</h4>
+        <p className="text-sm text-gray-400 mt-1">{time}</p>
       </div>
     </div>
-  );
-}
-
-/* STATUS CARD */
-function StatusCard({ icon, title, value }) {
-  return (
-    <div className="bg-white/5 rounded-2xl p-3 border border-white/5">
-      <div className="mb-3">{icon}</div>
-
-      <p className="text-[11px] text-gray-400">
-        {title}
-      </p>
-
-      <p className="font-semibold mt-1">
-        {value}
-      </p>
-    </div>
-  );
-}
-
-/* INFO */
-function Info({ label, value, color }) {
-  return (
-    <div>
-      <p className="text-xs text-gray-500">
-        {label}
-      </p>
-
-      <p className={`text-xl font-bold mt-1 ${color || "text-white"}`}>
-        {value}
-      </p>
-    </div>
-  );
-}
-
-/* ACTION BUTTON */
-function ActionButton({ icon, text }) {
-  return (
-    <motion.button
-      whileTap={{ scale: 0.94 }}
-      className="bg-white/5 border border-white/5 rounded-2xl py-4 flex flex-col items-center gap-2"
-    >
-      {icon}
-
-      <span className="text-xs text-gray-300">
-        {text}
-      </span>
-    </motion.button>
-  );
-}
-
-/* NAV ITEM */
-function NavItem({ icon, label, active }) {
-  return (
-    <button
-      className={`flex flex-col items-center ${
-        active ? "text-red-400" : "text-gray-500"
-      }`}
-    >
-      {icon}
-
-      <span className="text-[10px] mt-1">
-        {label}
-      </span>
-    </button>
   );
 }
