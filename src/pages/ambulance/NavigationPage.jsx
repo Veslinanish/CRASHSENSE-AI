@@ -1,344 +1,119 @@
-import {
-  Navigation,
-  MapPinned,
-  Clock3,
-  Siren,
-  Phone,
-  Hospital,
-  ShieldAlert,
-  TrafficCone,
-  CheckCircle2,
-} from "lucide-react";
-
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { auth, db } from "../../services/firebase/config";
+import { collection, query, where, onSnapshot, doc, updateDoc } from "firebase/firestore";
+import { MapContainer, TileLayer, Marker, Polyline, useMap } from "react-leaflet";
+import L from "leaflet";
+import {Truck, Navigation, MapPinned, Clock3, Siren, Phone, Hospital, TriangleAlert, Activity, CheckCircle2 } from "lucide-react";
 import { motion } from "framer-motion";
+import DriverNavbar from "./DriverNavbar";
+import { getOptimizedEmergencyRoute } from "../../services/api/routeApi";
+
+// Leaflet Icon Setup
+const ambulanceIcon = new L.Icon({ iconUrl: "https://cdn-icons-png.flaticon.com/512/684/684908.png", iconSize: [36, 36] });
+const hospitalIcon = new L.Icon({ iconUrl: "https://cdn-icons-png.flaticon.com/512/3063/3063198.png", iconSize: [36, 36] });
+
+function MapUpdater({ center }) {
+  const map = useMap();
+  useEffect(() => { if (center) map.setView(center, 14); }, [center, map]);
+  return null;
+}
 
 export default function NavigationPage() {
+  const navigate = useNavigate();
+  const [emergency, setEmergency] = useState(null);
+  const [route, setRoute] = useState({ coordinates: [], distance: "0 km", eta: "0 mins" });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const q = query(collection(db, "emergency_setup"), where("ambulance_assigned", "==", auth.currentUser?.uid), where("status", "!=", "COMPLETED"));
+    return onSnapshot(q, async (snap) => {
+      if (!snap.empty) {
+        const data = snap.docs[0].data();
+        setEmergency({ id: snap.docs[0].id, ...data });
+        
+        // Dynamic Routing: If patient onboarded, route to hospital. Else route to accident site.
+        const start = [data.current_lat || 13.0827, data.current_lng || 80.2707];
+        const end = data.status === "PATIENT_ONBOARD" ? [13.0625, 80.2211] : [data.latitude, data.longitude];
+        
+        const path = await getOptimizedEmergencyRoute(start, end);
+        setRoute(path);
+      }
+      setLoading(false);
+    });
+  }, []);
+
   return (
-    <div className="min-h-screen bg-[#050816] text-white p-4 md:p-6">
-
+    <div className="min-h-screen bg-[#050816] text-white p-4 md:p-6 pb-28">
       {/* HEADER */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-
+      <div className="flex justify-between items-center max-w-7xl mx-auto">
         <div>
-          <h1 className="text-3xl font-bold">
-            Live Navigation
-          </h1>
-
-          <p className="text-gray-400 mt-2">
-            AI powered emergency ambulance navigation
-          </p>
+          <h1 className="text-3xl font-black">Live Navigation</h1>
+          <p className="text-gray-400">Status: {emergency?.status || "STANDBY"}</p>
         </div>
-
-        <div className="bg-green-500/15 border border-green-500/20 rounded-2xl px-5 py-3 flex items-center gap-3 w-fit">
-
-          <Navigation className="text-green-400" />
-
-          <div>
-            <p className="text-sm text-gray-400">
-              Navigation Status
-            </p>
-
-            <h3 className="font-bold text-green-400">
-              ACTIVE
-            </h3>
-          </div>
+        <div className="bg-green-500/10 border border-green-500/20 px-4 py-2 rounded-xl flex items-center gap-2">
+          <Navigation className="text-green-400 animate-pulse" />
+          <span className="font-bold text-green-400">ACTIVE</span>
         </div>
       </div>
 
-      {/* MAIN GRID */}
-      <div className="grid grid-cols-1 xl:grid-cols-[1.6fr_1fr] gap-6 mt-8">
-
-        {/* LEFT */}
-        <section className="space-y-6">
-
-          {/* MAP */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="relative h-[550px] rounded-[30px] overflow-hidden border border-white/10 bg-[#0b1120]"
-          >
-
-            <img
-              src="https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=1974&auto=format&fit=crop"
-              alt="map"
-              className="absolute inset-0 w-full h-full object-cover opacity-70"
-            />
-
-            <div className="absolute inset-0 bg-gradient-to-b from-black/20 to-black/80" />
-
-            {/* ROUTE */}
-            <svg
-              className="absolute inset-0 w-full h-full z-10"
-              viewBox="0 0 1200 600"
-              fill="none"
-            >
-              <path
-                d="M100 520 C300 420 500 330 700 250 C900 180 1000 120 1120 70"
-                stroke="rgba(59,130,246,0.9)"
-                strokeWidth="6"
-                strokeDasharray="15 15"
-                strokeLinecap="round"
-              />
-            </svg>
-
-            {/* HOSPITAL PIN */}
-            <div className="absolute top-20 right-28 z-20">
-
-              <div className="relative">
-
-                <div className="absolute w-24 h-24 rounded-full bg-blue-500/30 animate-ping" />
-
-                <div className="relative w-16 h-16 rounded-full bg-blue-500 flex items-center justify-center text-2xl shadow-[0_0_30px_rgba(59,130,246,0.7)]">
-                  🏥
-                </div>
-              </div>
-            </div>
-
-            {/* AMBULANCE */}
-            <div className="absolute bottom-24 left-24 z-20">
-
-              <div className="relative">
-
-                <div className="absolute w-20 h-20 rounded-full bg-red-500/30 animate-pulse" />
-
-                <div className="relative w-16 h-16 rounded-full bg-red-500 flex items-center justify-center text-2xl shadow-[0_0_30px_rgba(239,68,68,0.7)]">
-                  🚑
-                </div>
-              </div>
-            </div>
-
-            {/* MAP FLOAT BUTTONS */}
-            <div className="absolute top-5 right-5 flex flex-col gap-3 z-20">
-
-              {["📍", "🗺️", "📡"].map((item, index) => (
-                <button
-                  key={index}
-                  className="w-14 h-14 rounded-2xl bg-black/40 backdrop-blur-xl border border-white/10 hover:bg-white/10 transition text-xl"
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-
-            {/* ETA CARD */}
-            <div className="absolute bottom-5 left-5 bg-black/50 backdrop-blur-xl border border-white/10 rounded-2xl p-5 z-20">
-
-              <p className="text-sm text-gray-400">
-                Estimated Arrival
-              </p>
-
-              <h3 className="text-3xl font-bold text-blue-400 mt-2">
-                5 mins
-              </h3>
-            </div>
-          </motion.div>
-
-          {/* QUICK STATUS */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-
-            <StatusCard
-              title="Distance"
-              value="2.1 km"
-              icon="📍"
-            />
-
-            <StatusCard
-              title="Traffic"
-              value="Moderate"
-              icon="🚦"
-            />
-
-            <StatusCard
-              title="Patients"
-              value="2"
-              icon="🧑"
-            />
-
-            <StatusCard
-              title="Severity"
-              value="Critical"
-              icon="🚨"
-            />
+      <div className="grid grid-cols-1 xl:grid-cols-[1.6fr_1fr] gap-6 mt-8 max-w-7xl mx-auto">
+        {/* MAP SECTION */}
+        <section className="relative h-[500px] rounded-[30px] overflow-hidden border border-white/10">
+          <MapContainer center={[13.0827, 80.2707]} zoom={13} className="h-full w-full">
+            <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
+            <MapUpdater center={emergency ? [emergency.latitude, emergency.longitude] : [13.0827, 80.2707]} />
+            <Marker position={[13.0827, 80.2707]} icon={ambulanceIcon} />
+            <Polyline positions={route.coordinates} pathOptions={{ color: "#ef4444", weight: 6, dashArray: "10" }} />
+          </MapContainer>
+          
+          <div className="absolute bottom-5 left-5 bg-black/60 backdrop-blur-md p-5 rounded-2xl border border-white/10">
+            <p className="text-xs text-gray-400 uppercase font-bold">Estimated Arrival</p>
+            <h3 className="text-3xl font-black text-blue-400">{route.eta}</h3>
           </div>
         </section>
 
-        {/* RIGHT */}
+        {/* DETAILS SIDEBAR */}
         <aside className="space-y-6">
-
-          {/* EMERGENCY CARD */}
           <div className="bg-white/5 border border-white/10 rounded-[30px] p-6">
-
-            <div className="flex items-center gap-3">
-
-              <Siren className="text-red-400" />
-
-              <h2 className="text-2xl font-bold">
-                Emergency Details
-              </h2>
-            </div>
-
-            <div className="space-y-4 mt-6">
-
-              <InfoItem
-                icon={<MapPinned size={18} />}
-                label="Location"
-                value="Anna Salai, Chennai"
-              />
-
-              <InfoItem
-                icon={<Clock3 size={18} />}
-                label="ETA"
-                value="5 mins"
-              />
-
-              <InfoItem
-                icon={<Hospital size={18} />}
-                label="Hospital"
-                value="Government General Hospital"
-              />
-
-              <InfoItem
-                icon={<TrafficCone size={18} />}
-                label="Traffic"
-                value="Moderate"
-              />
+            <h2 className="text-xl font-bold mb-4 flex items-center gap-2"><Siren className="text-red-500" /> Mission Details</h2>
+            <div className="space-y-4">
+              <InfoItem label="Destination" value={emergency?.status === "PATIENT_ONBOARD" ? (emergency.hospital_name || "Trauma Center") : "Accident Scene"} />
+              <InfoItem label="Distance" value={route.distance} />
+              <InfoItem label="Severity" value={emergency?.severity || "N/A"} />
             </div>
           </div>
 
-          {/* ACTIONS */}
+          {/* DYNAMIC ACTIONS */}
           <div className="bg-white/5 border border-white/10 rounded-[30px] p-6">
-
-            <h2 className="text-2xl font-bold">
-              Quick Actions
-            </h2>
-
-            <div className="grid grid-cols-2 gap-4 mt-6">
-
-              <ActionButton
-                icon={<Phone size={20} />}
-                label="Call Hospital"
-              />
-
-              <ActionButton
-                icon={<ShieldAlert size={20} />}
-                label="Police"
-              />
-
-              <ActionButton
-                icon={<Navigation size={20} />}
-                label="Re-route"
-              />
-
-              <ActionButton
-                icon={<CheckCircle2 size={20} />}
-                label="Complete"
-              />
-            </div>
-          </div>
-
-          {/* LIVE FEED */}
-          <div className="bg-white/5 border border-white/10 rounded-[30px] p-6">
-
-            <h2 className="text-2xl font-bold">
-              Live Navigation Feed
-            </h2>
-
-            <div className="space-y-4 mt-6">
-
-              <FeedItem
-                title="Navigation started"
-                time="1 min ago"
-              />
-
-              <FeedItem
-                title="Traffic optimized route selected"
-                time="2 mins ago"
-              />
-
-              <FeedItem
-                title="Hospital notified"
-                time="4 mins ago"
-              />
+            <h2 className="text-xl font-bold mb-4">Quick Support</h2>
+            <div className="grid grid-cols-3 gap-3">
+              <ActionButton icon={<Siren size={20} />} label="Police" />
+              <ActionButton icon={<Truck size={20} />} label="Towing" />
+              <ActionButton icon={<Hospital size={20} />} label="Trauma" />
             </div>
           </div>
         </aside>
       </div>
+      <DriverNavbar />
     </div>
   );
 }
 
-/* STATUS CARD */
-function StatusCard({ title, value, icon }) {
+function InfoItem({ label, value }) {
   return (
-    <div className="bg-white/5 border border-white/10 rounded-[28px] p-5 backdrop-blur-xl">
-
-      <div className="text-3xl mb-4">
-        {icon}
-      </div>
-
-      <p className="text-sm text-gray-400">
-        {title}
-      </p>
-
-      <h3 className="text-2xl font-bold mt-2">
-        {value}
-      </h3>
+    <div className="flex items-center justify-between bg-black/30 p-4 rounded-2xl border border-white/5">
+      <p className="text-sm text-gray-400">{label}</p>
+      <h3 className="font-bold">{value}</h3>
     </div>
   );
 }
 
-/* INFO ITEM */
-function InfoItem({ icon, label, value }) {
-  return (
-    <div className="flex items-center gap-4 bg-black/30 border border-white/10 rounded-2xl p-4">
-
-      <div className="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center">
-        {icon}
-      </div>
-
-      <div>
-        <p className="text-sm text-gray-400">
-          {label}
-        </p>
-
-        <h3 className="font-semibold mt-1">
-          {value}
-        </h3>
-      </div>
-    </div>
-  );
-}
-
-/* ACTION BUTTON */
 function ActionButton({ icon, label }) {
   return (
-    <button className="bg-white/5 border border-white/10 rounded-2xl p-5 hover:bg-blue-500 hover:border-blue-500 transition flex flex-col items-center gap-3">
-
+    <button className="bg-white/5 hover:bg-red-500/20 border border-white/10 rounded-2xl py-4 flex flex-col items-center gap-2 transition">
       {icon}
-
-      <span className="text-sm font-medium">
-        {label}
-      </span>
+      <span className="text-xs">{label}</span>
     </button>
-  );
-}
-
-/* FEED ITEM */
-function FeedItem({ title, time }) {
-  return (
-    <div className="flex items-start gap-3 pb-4 border-b border-white/10 last:border-none">
-
-      <div className="w-3 h-3 rounded-full bg-blue-500 mt-2 animate-pulse" />
-
-      <div>
-        <h4 className="font-medium">
-          {title}
-        </h4>
-
-        <p className="text-sm text-gray-400 mt-1">
-          {time}
-        </p>
-      </div>
-    </div>
   );
 }

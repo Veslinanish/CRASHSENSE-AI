@@ -1,246 +1,131 @@
-import {
-  Route,
-  MapPinned,
-  TrafficCone,
-  Clock3,
-  Navigation,
-  Hospital,
-  Siren,
-  CheckCircle2,
-  ShieldAlert,
-} from "lucide-react";
-
-import { motion } from "framer-motion";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useState } from "react"; // Added to handle local UI simulation updates
+import { auth, db } from "../../services/firebase/config";
+import { collection, query, where, onSnapshot } from "firebase/firestore";
+import { 
+  Phone,Navigation, MapPinned, Clock3, Siren, Hospital, TriangleAlert, 
+  Activity, Truck, CheckCircle2, ShieldAlert, Radio 
+} from "lucide-react";
+import { motion } from "framer-motion";
+import DriverNavbar from "./DriverNavbar";
+import { getOptimizedEmergencyRoute } from "../../services/api/routeApi";
 
 export default function RouteOptimization() {
   const navigate = useNavigate();
-  
-  // Track state for when the driver requests police clearance intervention
-  const [policeRequested, setPoliceRequested] = useState(false);
+  const [emergency, setEmergency] = useState(null);
+  const [route, setRoute] = useState({ coordinates: [], distance: "0 km", eta: "0 mins", traffic: "Clear" });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Listen to the specific mission document for this driver
+    const q = query(
+      collection(db, "emergency_setup"), 
+      where("ambulance_assigned", "==", auth.currentUser?.uid), 
+      where("status", "!=", "COMPLETED")
+    );
+
+    return onSnapshot(q, async (snap) => {
+      if (!snap.empty) {
+        const data = snap.docs[0].data();
+        const emergencyId = snap.docs[0].id;
+        setActiveEmergency(data);
+
+        // Routing Logic: Shift target coordinates based on patient state
+        const start = [data.current_lat || 13.0827, data.current_lng || 80.2707];
+        const end = data.status === "PATIENT_ONBOARD" 
+          ? [data.hospital_latitude || 13.0625, data.hospital_longitude || 80.2211] 
+          : [data.latitude, data.longitude];
+        
+        const path = await getOptimizedEmergencyRoute(emergencyId, start, end, data.status);
+        setRoute({ 
+          coordinates: path.coordinates, 
+          distance: path.distance, 
+          eta: path.eta, 
+          traffic: path.trafficCondition 
+        });
+      }
+      setLoading(false);
+    });
+  }, []);
 
   return (
-    <div className="min-h-screen bg-[#050816] text-white p-4 md:p-6">
-
+    <div className="min-h-screen bg-[#050816] text-white p-4 md:p-6 pb-28">
       {/* HEADER */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <header className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-3xl font-bold">
-            AI Route Optimization
-          </h1>
-          <p className="text-gray-400 mt-2">
-            Fastest emergency response route generated
-          </p>
+          <h1 className="text-3xl font-black">AI Route Optimization</h1>
+          <p className="text-gray-400 mt-2">Active Mission Phase: {emergency?.status || "STANDBY"}</p>
         </div>
-
-        <div className="bg-blue-500/15 border border-blue-500/20 rounded-2xl px-5 py-3 flex items-center gap-3 w-fit">
-          <Navigation className="text-blue-400" />
+        <div className={`px-5 py-3 rounded-2xl flex items-center gap-3 border ${emergency?.status === "PATIENT_ONBOARD" ? "bg-blue-500/10 border-blue-500/20" : "bg-red-500/10 border-red-500/20"}`}>
+          <Navigation className={emergency?.status === "PATIENT_ONBOARD" ? "text-blue-400" : "text-red-400"} />
           <div>
-            <p className="text-sm text-gray-400">
-              AI Navigation
-            </p>
-            <h3 className="font-bold text-blue-400">
-              ACTIVE
-            </h3>
+            <p className="text-[10px] uppercase font-bold text-gray-400">Nav Status</p>
+            <h3 className="font-black text-sm">{emergency?.status || "IDLE"}</h3>
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* MAIN GRID */}
-      <div className="grid grid-cols-1 xl:grid-cols-[1.5fr_1fr] gap-6 mt-8">
-
-        {/* LEFT SECTION */}
-        <section className="space-y-6">
-
-          {/* MAP */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="relative h-[500px] rounded-[30px] overflow-hidden border border-white/10"
-          >
-            <img
-              src="https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=1974&auto=format&fit=crop"
-              alt="route-map"
-              className="w-full h-full object-cover opacity-70"
-            />
-
-            <div className="absolute inset-0 bg-gradient-to-b from-black/20 to-black/80" />
-
-            {/* ROUTE SVG */}
-            <svg
-              className="absolute inset-0 w-full h-full"
-              viewBox="0 0 1200 600"
-              fill="none"
-            >
-              <path
-                d="M120 520 C320 420 480 340 700 250 C900 180 1020 120 1120 80"
-                stroke="rgba(59,130,246,0.9)"
-                strokeWidth="6"
-                strokeDasharray="18 18"
-                strokeLinecap="round"
-              />
-            </svg>
-
-            {/* ACCIDENT PIN */}
-            <div className="absolute bottom-28 left-24">
-              <div className="relative">
-                <div className="absolute w-20 h-20 rounded-full bg-red-500/30 animate-ping" />
-                <div className="relative w-16 h-16 rounded-full bg-red-500 flex items-center justify-center text-2xl shadow-[0_0_25px_rgba(239,68,68,0.7)]">
-                  🚨
-                </div>
-              </div>
-            </div>
-
-            {/* HOSPITAL */}
-            <div className="absolute top-20 right-24">
-              <div className="relative">
-                <div className="absolute w-20 h-20 rounded-full bg-blue-500/30 animate-pulse" />
-                <div className="relative w-16 h-16 rounded-full bg-blue-500 flex items-center justify-center text-2xl shadow-[0_0_25px_rgba(59,130,246,0.7)]">
-                  🏥
-                </div>
-              </div>
-            </div>
-
-            {/* ETA */}
-            <div className="absolute bottom-5 left-5 bg-black/50 backdrop-blur-xl border border-white/10 rounded-2xl p-5">
-              <p className="text-sm text-gray-400">
-                Estimated Arrival
-              </p>
-              <h3 className="text-3xl font-bold text-blue-400 mt-2">
-                5 mins
-              </h3>
-            </div>
-          </motion.div>
-
-          {/* STATUS CARDS */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <StatusCard title="Distance" value="2.1 km" icon="📍" />
-            <StatusCard title="Traffic" value={policeRequested ? "Clearing" : "Moderate"} icon="🚦" />
-            <StatusCard title="AI Confidence" value="98%" icon="🤖" />
-            <StatusCard title="Severity" value="Critical" icon="🚨" />
+      <div className="grid grid-cols-1 xl:grid-cols-[1.6fr_1fr] gap-6 max-w-7xl mx-auto">
+        {/* MAP SECTION */}
+        <section className="relative h-[500px] rounded-[32px] overflow-hidden border border-white/10 bg-black/40">
+          {/* Note: Integrate Leaflet MapContainer here similar to DriverDashboard for true rendering */}
+          <div className="w-full h-full flex items-center justify-center text-gray-500">
+             [Live Interactive Map Canvas - Polyline Color: {emergency?.status === "PATIENT_ONBOARD" ? "Blue" : "Red"}]
           </div>
-
-          {/* ROUTE DETAILS */}
-          <div className="bg-white/5 border border-white/10 rounded-[30px] p-6">
-            <div className="flex items-center gap-3">
-              <Route className="text-blue-400" />
-              <h2 className="text-2xl font-bold">
-                Optimized Route Details
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
-              <InfoCard icon={<MapPinned size={18} />} label="Accident Area" value="Anna Salai" />
-              <InfoCard icon={<Hospital size={18} />} label="Assigned Hospital" value="MMC Chennai" />
-              <InfoCard icon={<Clock3 size={18} />} label="Estimated Time" value="5 mins" />
-              <InfoCard icon={<TrafficCone size={18} />} label="Traffic Status" value={policeRequested ? "Green Corridor Active" : "Moderate"} />
-            </div>
+          
+          {/* Dynamic ETA Overlay */}
+          <div className="absolute bottom-5 left-5 bg-black/80 backdrop-blur-md p-5 rounded-2xl border border-white/10">
+            <p className="text-[10px] uppercase font-bold text-gray-400">Estimated Arrival</p>
+            <h3 className="text-3xl font-black text-white mt-1">{route.eta}</h3>
           </div>
         </section>
 
-        {/* RIGHT SECTION */}
+        {/* DETAILS SIDEBAR */}
         <aside className="space-y-6">
-
-          {/* AI ANALYSIS */}
           <div className="bg-white/5 border border-white/10 rounded-[30px] p-6">
-            <div className="flex items-center gap-3">
-              <Siren className="text-red-400" />
-              <h2 className="text-2xl font-bold">
-                AI Analysis
-              </h2>
-            </div>
-
-            <div className="space-y-4 mt-6">
-              {policeRequested && (
-                <FeedItem title="Police Clearance Request Broadcasted" time="Just now" highlight />
-              )}
-              <div className="opacity-100"><FeedItem title="Fastest route selected" time="1 min ago" /></div>
-              <FeedItem title="Traffic congestion avoided" time="2 mins ago" />
-              <FeedItem title="Hospital auto-assigned" time="3 mins ago" />
+            <h2 className="text-xl font-bold mb-6 flex items-center gap-2"><Siren className="text-red-500" /> Mission Telemetry</h2>
+            <div className="space-y-4">
+              <InfoItem label="Current Target" value={emergency?.status === "PATIENT_ONBOARD" ? (emergency.hospital_name || "Trauma Hub") : "Accident Scene"} />
+              <InfoItem label="Distance" value={route.distance} />
+              <InfoItem label="Traffic Condition" value={route.traffic} />
+              <InfoItem label="Severity Level" value={emergency?.severity || "N/A"} />
             </div>
           </div>
 
-          {/* ACTIONS */}
-          <div className="bg-white/5 border border-white/10 rounded-[30px] p-6">
-            <h2 className="text-2xl font-bold">
-              Route Actions
-            </h2>
-
-            <div className="grid grid-cols-1 gap-4 mt-6">
-              {/* Target endpoint: Activates HUD turn-by-turn tracking */}
-              <button
-                onClick={() => navigate("/navigation")}
-                className="bg-red-500 hover:bg-red-600 transition rounded-2xl py-4 font-semibold flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(239,68,68,0.4)]"
-              >
-                <Navigation size={20} />
-                Start Navigation
-              </button>
-
-              {/* FIXED: Hooked up state routine to trigger Green Corridor updates */}
-              <button 
-                onClick={() => setPoliceRequested(true)}
-                className={`transition rounded-2xl py-4 font-semibold flex items-center justify-center gap-2 border ${
-                  policeRequested 
-                    ? "bg-yellow-500/40 border-yellow-400 text-yellow-100" 
-                    : "bg-blue-500/20 border-blue-500/30 hover:bg-blue-500/30 text-blue-300"
-                }`}
-              >
-                <ShieldAlert size={20} />
-                {policeRequested ? "Clearance Requested" : "Request Police Clearance"}
-              </button>
-
-              {/* FIXED: Links route approval directly to the Emergency Progress Matrix */}
-              <button 
-                onClick={() => navigate("/status-update")}
-                className="bg-green-500 hover:bg-green-600 transition rounded-2xl py-4 font-semibold flex items-center justify-center gap-2"
-              >
-                <CheckCircle2 size={20} />
-                Route Confirmed
-              </button>
-            </div>
+          {/* DYNAMIC QUICK ACTIONS */}
+          <div className="grid grid-cols-3 gap-3">
+             <QuickButton icon={<Phone size={20} />} label="Call Ward" />
+             <QuickButton icon={<Truck size={20} />} label="Towing" />
+             <QuickButton icon={<ShieldAlert size={20} />} label="Police" />
           </div>
+
+          <button 
+            onClick={() => navigate("/status-update")}
+            className="w-full bg-red-600 hover:bg-red-700 transition rounded-2xl py-4 font-black flex items-center justify-center gap-2 shadow-lg shadow-red-500/20"
+          >
+            <CheckCircle2 size={20} /> Confirm Milestone
+          </button>
         </aside>
       </div>
+      <DriverNavbar />
     </div>
   );
 }
 
-/* STATUS CARD */
-function StatusCard({ title, value, icon }) {
+function InfoItem({ label, value }) {
   return (
-    <div className="bg-white/5 border border-white/10 rounded-[28px] p-5">
-      <div className="text-3xl mb-4">{icon}</div>
-      <p className="text-sm text-gray-400">{title}</p>
-      <h3 className="text-2xl font-bold mt-2">{value}</h3>
+    <div className="flex items-center justify-between bg-black/30 p-4 rounded-2xl border border-white/5">
+      <p className="text-sm text-gray-400">{label}</p>
+      <h3 className="font-bold text-sm">{value}</h3>
     </div>
   );
 }
 
-/* INFO CARD */
-function InfoCard({ icon, label, value }) {
+function QuickButton({ icon, label }) {
   return (
-    <div className="flex items-center gap-4 bg-black/30 border border-white/10 rounded-2xl p-4">
-      <div className="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center">
-        {icon}
-      </div>
-      <div>
-        <p className="text-sm text-gray-400">{label}</p>
-        <h3 className="font-semibold mt-1">{value}</h3>
-      </div>
-    </div>
-  );
-}
-
-/* FEED ITEM */
-function FeedItem({ title, time, highlight = false }) {
-  return (
-    <div className="flex items-start gap-3 pb-4 border-b border-white/10 last:border-none">
-      <div className={`w-3 h-3 rounded-full mt-2 animate-pulse ${highlight ? "bg-yellow-400" : "bg-blue-500"}`} />
-      <div>
-        <h4 className={`font-medium ${highlight ? "text-yellow-400" : "text-white"}`}>{title}</h4>
-        <p className="text-sm text-gray-400 mt-1">{time}</p>
-      </div>
-    </div>
+    <button className="bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl py-4 flex flex-col items-center gap-2 transition">
+      {icon}
+      <span className="text-[10px] font-bold uppercase">{label}</span>
+    </button>
   );
 }

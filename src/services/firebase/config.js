@@ -1,12 +1,13 @@
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
-import { getStorage } from "firebase/storage";
+import { getFunctions } from "firebase/functions";
+import { getMessaging } from "firebase/messaging";
 
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
   apiKey: "AIzaSyAnHoczNqmxrrt0QAsPpC4GqmVsnvhL0e0",
   authDomain: "crashsenseai.firebaseapp.com",
+  databaseURL: "https://crashsenseai-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "crashsenseai",
   storageBucket: "crashsenseai.firebasestorage.app",
   messagingSenderId: "918602518648",
@@ -15,6 +16,8 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
+
 export const auth = getAuth(app);
 export const db = getFirestore(app);
-export const storage = getStorage(app);
+export const functions = getFunctions(app);
+export const messaging = getMessaging(app);
